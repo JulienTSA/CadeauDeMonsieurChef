@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jackpot de Noël — M S G</title>
+  <style>
+    :root {
+      --bg-dark: #11131a;
+      --card-bg: #1c202c;
+      --gold: #ffd166;
+      --gold-dark: #c98a1e;
+      --red: #e63946;
+      --text: #f8f9fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #23293d, var(--bg-dark) 70%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+    }
+
+    .slot-machine {
+      background: linear-gradient(180deg, #2a3042, var(--card-bg));
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 209, 102, 0.2);
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: #0c0e14;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid #3a4158;
+      margin-bottom: 22px;
+    }
+
+    .reel {
+      height: 112px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 45%, #ffffff 55%, #cbd5e1 100%);
+      color: #11131a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.4rem, 8vw, 3.6rem);
+      font-weight: 900;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .reel.spinning {
+      filter: blur(0.6px);
+    }
+
+    .reel.locked {
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.85), inset 0 0 8px rgba(255, 209, 102, 0.5);
+      transform: scale(1.03);
+    }
+
+    .spin-btn {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #11131a;
+      background: linear-gradient(180deg, #ffe08a, var(--gold) 55%, var(--gold-dark));
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #8a5a0c, 0 12px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #8a5a0c;
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .reveal {
+      display: none;
+      margin-top: 26px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      animation: popIn 0.45s ease-out;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .reveal.active {
+      display: block;
+    }
+
+    .jackpot-banner {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    .reveal h2 {
+      color: var(--gold);
+      font-size: 1.45rem;
+      margin-bottom: 14px;
+    }
+
+    .ticket-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>🎰 Jackpot de Noël</h1>
+    <p class="subtitle">Lance la machine pour tenter de décrocher le gros lot !</p>
+
+    <section class="slot-machine" aria-label="Machine à sous">
+      <div class="reels">
+        <div class="reel" id="reel-1">★</div>
+        <div class="reel" id="reel-2">★</div>
+        <div class="reel" id="reel-3">★</div>
+      </div>
+      <button class="spin-btn" id="spin-btn" type="button">Enclencher la machine</button>
+    </section>
+
+    <section class="reveal" id="reveal" aria-live="polite">
+      <div class="jackpot-banner">🎄 JACKPOT M • S • G 🎄</div>
+      <h2>Joyeux Noël ! Ton billet est là :</h2>
+      <img src="billet.jpg" alt="Billet de concert Michael Schenker Group - Joyeux Noël" class="ticket-img" />
+    </section>
+  </main>
+
+  <script>
+    const symbols = ["M", "S", "G", "🎸", "🤘", "🎄", "⭐", "7"];
+    const targetLetters = ["M", "S", "G"];
+
+    const reels = [
+      document.getElementById("reel-1"),
+      document.getElementById("reel-2"),
+      document.getElementById("reel-3")
+    ];
+    const spinBtn = document.getElementById("spin-btn");
+    const revealBox = document.getElementById("reveal");
+
+    let isSpinning = false;
+
+    function launchConfetti() {
+      const colors = ["#ffd166", "#e63946", "#06d6a0", "#4cc9f0", "#ffffff"];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        piece.style.animationDelay = (Math.random() * 0.4) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    function spinReel(reelEl, finalSymbol, durationMs) {
+      return new Promise((resolve) => {
+        reelEl.classList.remove("locked");
+        reelEl.classList.add("spinning");
+
+        const interval = setInterval(() => {
+          reelEl.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        }, 70);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          reelEl.textContent = finalSymbol;
+          reelEl.classList.remove("spinning");
+          reelEl.classList.add("locked");
+          resolve();
+        }, durationMs);
+      });
+    }
+
+    spinBtn.addEventListener("click", async () => {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      revealBox.classList.remove("active");
+
+      await Promise.all([
+        spinReel(reels[0], targetLetters[0], 1100),
+        spinReel(reels[1], targetLetters[1], 1850),
+        spinReel(reels[2], targetLetters[2], 2600)
+      ]);
+
+      launchConfetti();
+      revealBox.classList.add("active");
+      spinBtn.textContent = "Rejouer le jackpot";
+      spinBtn.disabled = false;
+      isSpinning = false;
+    });
+  </script>
+</body>
+</html>
