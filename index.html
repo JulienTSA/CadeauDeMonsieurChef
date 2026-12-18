@@ -122,4 +122,205 @@
 
     .spin-btn:disabled {
       opacity: 0.65;
-      cursor:
+      cursor: not-allowed;
+    }
+
+    .reveal {
+      display: none;
+      margin-top: 26px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      animation: popIn 0.45s ease-out;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .reveal.active {
+      display: block;
+    }
+
+    .reveal.retry-mode {
+      border-color: var(--red);
+    }
+
+    .jackpot-banner {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    .reveal h2 {
+      color: var(--gold);
+      font-size: 1.45rem;
+      margin-bottom: 14px;
+    }
+
+    .reveal.retry-mode h2 {
+      color: #fca5a5;
+      margin-bottom: 14px;
+      font-size: 1.2rem;
+      line-height: 1.45;
+    }
+
+    .ticket-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: none;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>🎰 Jackpot de Noël</h1>
+    <p class="subtitle">Lance la machine pour tenter de décrocher le gros lot !</p>
+
+    <section class="slot-machine" aria-label="Machine à sous">
+      <div class="reels">
+        <div class="reel" id="reel-1">★</div>
+        <div class="reel" id="reel-2">★</div>
+        <div class="reel" id="reel-3">★</div>
+      </div>
+      <button class="spin-btn" id="spin-btn" type="button">Enclencher la machine</button>
+    </section>
+
+    <section class="reveal" id="reveal" aria-live="polite">
+      <div class="jackpot-banner" id="reveal-banner">🎄 JACKPOT M • S • G 🎄</div>
+      <h2 id="reveal-title">Joyeux Noël ! Ton billet est là :</h2>
+      <img src="rate.jpg" alt="Petit contretemps ! M S T" class="ticket-img" id="retry-img" />
+      <img src="billetDidier.jpg" alt="Billet de concert Michael Schenker Group - Joyeux Noël" class="ticket-img" id="ticket-img" />
+    </section>
+  </main>
+
+  <script>
+    const symbols = ["M", "S", "T", "G", "🎸", "🤘", "🎄", "⭐", "7"];
+    const firstSpinLetters = ["M", "S", "T"];
+    const jackpotLetters = ["M", "S", "G"];
+
+    const reels = [
+      document.getElementById("reel-1"),
+      document.getElementById("reel-2"),
+      document.getElementById("reel-3")
+    ];
+    const spinBtn = document.getElementById("spin-btn");
+    const revealBox = document.getElementById("reveal");
+    const revealBanner = document.getElementById("reveal-banner");
+    const revealTitle = document.getElementById("reveal-title");
+    const retryImg = document.getElementById("retry-img");
+    const ticketImg = document.getElementById("ticket-img");
+
+    let spinCount = 0;
+    let isSpinning = false;
+
+    function launchConfetti() {
+      const colors = ["#ffd166", "#e63946", "#06d6a0", "#4cc9f0", "#ffffff"];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        piece.style.animationDelay = (Math.random() * 0.4) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    function spinReel(reelEl, finalSymbol, durationMs) {
+      return new Promise((resolve) => {
+        reelEl.classList.remove("locked");
+        reelEl.classList.add("spinning");
+
+        const interval = setInterval(() => {
+          reelEl.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        }, 70);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          reelEl.textContent = finalSymbol;
+          reelEl.classList.remove("spinning");
+          reelEl.classList.add("locked");
+          resolve();
+        }, durationMs);
+      });
+    }
+
+    spinBtn.addEventListener("click", async () => {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      revealBox.classList.remove("active");
+
+      const isFirstSpin = spinCount === 0;
+      const targetLetters = isFirstSpin ? firstSpinLetters : jackpotLetters;
+
+      await Promise.all([
+        spinReel(reels[0], targetLetters[0], 1100),
+        spinReel(reels[1], targetLetters[1], 1850),
+        spinReel(reels[2], targetLetters[2], 2600)
+      ]);
+
+      spinCount += 1;
+
+      if (isFirstSpin) {
+        revealBox.classList.add("retry-mode");
+        revealBanner.textContent = "😅 RATÉ : M • S • T";
+        revealTitle.textContent = "Aïe champion, petit contretemps mais tu peux retenter ta chance !";
+        ticketImg.style.display = "none";
+        retryImg.style.display = "block";
+        revealBox.classList.add("active");
+        spinBtn.textContent = "Retenter ta chance";
+      } else {
+        revealBox.classList.remove("retry-mode");
+        revealBanner.textContent = "🎄 JACKPOT M • S • G 🎄";
+        revealTitle.textContent = "Joyeux Noël ! Ton billet est là :";
+        retryImg.style.display = "none";
+        ticketImg.style.display = "block";
+        launchConfetti();
+        revealBox.classList.add("active");
+        spinBtn.textContent = "Rejouer le jackpot";
+      }
+
+      spinBtn.disabled = false;
+      isSpinning = false;
+    });
+  </script>
+</body>
+</html>
