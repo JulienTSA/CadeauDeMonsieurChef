@@ -292,9 +292,9 @@
       const targetLetters = isFirstSpin ? firstSpinLetters : jackpotLetters;
 
       await Promise.all([
-        spinReel(reels[0], targetLetters[0], 1100),
-        spinReel(reels[1], targetLetters[1], 1850),
-        spinReel(reels[2], targetLetters[2], 2600)
+        spinReel(reels[0], targetLetters[0], 2500),
+        spinReel(reels[1], targetLetters[1], 4400),
+        spinReel(reels[2], targetLetters[2], 6500)
       ]);
 
       spinCount += 1;
